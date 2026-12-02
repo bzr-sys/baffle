@@ -139,7 +139,7 @@ export async function publish(
   await prepare(ctx, PACK)
   let pack = await ctx.collection<PackDoc>(PACK).getOne('pack')
   if (pack == null) {
-    const product = await bzr.monetization.products.create(
+    const product = await bzr.market.products.create(
       {
         name: 'Baffle pack',
         description: 'Every puzzle in every Baffle game. Yours to keep.',

@@ -55,7 +55,7 @@ export const useGamesStore = defineStore('games', () => {
   /** Buy the pack in Bazaar's popup; its levels become readable */
   function buyPack() {
     if (pack.value == null) return
-    bzr.monetization.purchases.openPopup({ productId: pack.value.productId }, () => {
+    bzr.market.purchases.openPopup({ productId: pack.value.productId }, () => {
       void loadPackData()
     })
   }
