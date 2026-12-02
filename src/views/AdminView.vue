@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { bzr, sellerOrgId } from '@/bazaar'
 import AppHeader from '@/components/AppHeader.vue'
 import { GAMES } from '@/games'
@@ -8,20 +8,19 @@ import { useGamesStore } from '@/stores/games'
 import type { GameId, Level } from '@/types'
 
 const games = useGamesStore()
-const status = ref<{ canMonetize: boolean; paymentsEnabled: boolean }>()
+const ready = ref<boolean>()
 const sales = ref<number>()
 const files = ref<Partial<Record<GameId, Level[]>>>({})
 const errors = ref<Partial<Record<GameId, string>>>({})
 const log = ref<string[]>([])
 const busy = ref(false)
-const ready = computed(() => status.value?.canMonetize && status.value.paymentsEnabled)
 
 async function refresh() {
   // The pack's seller once published, else the one the next publish will use
   const sellerId = games.pack ? games.pack.sellerId : sellerOrgId
-  status.value = await bzr.monetization.status({ sellerId })
+  ready.value = await bzr.market.canSell({ sellerId })
   if (games.pack) {
-    sales.value = (await bzr.monetization.sales.list({ group: PACK_GROUP, sellerId })).length
+    sales.value = (await bzr.market.sales.list({ group: PACK_GROUP, sellerId })).length
   }
 }
 onMounted(refresh)
@@ -55,12 +54,8 @@ async function run() {
 
   <p v-if="!games.admin" class="card p-4 font-semibold">Only Baffle's team can open this page.</p>
   <template v-else>
-    <section v-if="status" class="card flex flex-col gap-2 p-4">
-      <button
-        v-if="!ready"
-        class="btn-ink"
-        @click="bzr.monetization.openPopup(() => void refresh())"
-      >
+    <section v-if="ready != null" class="card flex flex-col gap-2 p-4">
+      <button v-if="!ready" class="btn-ink" @click="bzr.market.openPopup(() => void refresh())">
         Set up monetization
       </button>
       <p v-else class="font-extrabold">
